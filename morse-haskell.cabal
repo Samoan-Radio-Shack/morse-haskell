@@ -1,0 +1,41 @@
+cabal-version:      3.0
+name:               morse-haskell
+version:            1.0.0
+synopsis:           Converts text to Morse code and back, and plays it as tones
+description:        A command-line port of https://github.com/Samoan-Radio-Shack/morse.
+license:            MIT
+license-file:       LICENSE
+author:             Tauasa Timoteo
+category:           Console
+build-type:         Simple
+extra-doc-files:    README.md SPEC.md
+
+common shared
+    default-language: Haskell2010
+    ghc-options:      -Wall -Werror
+    build-depends:    base >=4.16 && <5
+
+library
+    import:           shared
+    hs-source-dirs:   src
+    exposed-modules:  Morse.Converter
+                      Morse.Player
+                      Morse.Cli
+    build-depends:    bytestring, containers, directory, filepath, process
+    if os(windows)
+        extra-libraries: winmm
+
+executable morse
+    import:           shared
+    hs-source-dirs:   app
+    main-is:          Main.hs
+    build-depends:    morse-haskell
+    if os(windows)
+        extra-libraries: kernel32
+
+test-suite tests
+    import:           shared
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test
+    main-is:          Tests.hs
+    build-depends:    morse-haskell, bytestring, containers
