@@ -10,12 +10,12 @@ module Morse.Player
     , play
     ) where
 
-import Control.Exception (IOException, bracket, try)
+import Control.Exception (bracket)
 import qualified Data.ByteString.Builder as B
 import qualified Data.ByteString.Lazy as BL
 import Data.Int (Int16)
 import Data.Word (Word16, Word32)
-import System.Directory (findExecutable, getTemporaryDirectory, removeFile)
+import System.Directory (getTemporaryDirectory, removeFile)
 import System.IO (hClose, hPutStrLn, openBinaryTempFile, stderr)
 import Morse.Converter (trim)
 
@@ -26,6 +26,8 @@ import Foreign.Ptr (Ptr, nullPtr)
 foreign import ccall unsafe "PlaySoundW"
     c_PlaySound :: CWString -> Ptr () -> Word32 -> IO Int
 #else
+import Control.Exception (IOException, try)
+import System.Directory (findExecutable)
 import System.Exit (ExitCode (..))
 import System.Info (os)
 import System.Process (proc, waitForProcess, withCreateProcess)
